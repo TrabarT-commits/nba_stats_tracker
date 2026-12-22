@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>NBA STS Hit Rate Analyzer</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface2: #1e293b;
+    --border: #273449;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --green-bg: rgba(16, 185, 129, 0.18);
+    --green-tx: #34d399;
+    --yellow-bg: rgba(245, 158, 11, 0.18);
+    --yellow-tx: #fbbf24;
+    --red-bg: rgba(239, 68, 68, 0.18);
+    --red-tx: #f87171;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.4;
+    padding-bottom: 40px;
+  }
+  /* TOPBAR */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 17, 32, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+  .meta-pill {
+    font-size: 11px; color: var(--muted); background: var(--surface2);
+    padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border);
+  }
+  .tabs { display: flex; gap: 6px; width: 100%; }
+  @media (min-width: 640px) { .tabs { width: auto; } }
+  .tab-btn {
+    flex: 1; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--muted); font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: 0.15s; white-space: nowrap;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  main { max-width: 1400px; margin: 14px auto; padding: 0 12px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* CONTROLS & CARDS */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+  }
+  .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .cat-btn {
+    padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted); font-weight: 700; font-size: 12px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .cat-btn.active[data-cat="PTS"] { background: #1d4ed8; color: #fff; border-color: #2563eb; }
+  .cat-btn.active[data-cat="REB"] { background: #15803d; color: #fff; border-color: #16a34a; }
+  .cat-btn.active[data-cat="AST"] { background: #b45309; color: #fff; border-color: #d97706; }
+  .cat-btn.active[data-cat="3PM"] { background: #7e22ce; color: #fff; border-color: #9333ea; }
+  .cat-btn.active[data-cat="PRA"] { background: #0f766e; color: #fff; border-color: #14b8a6; }
+
+  .search-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .input, select {
+    background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none;
+  }
+  .input:focus, select:focus { border-color: var(--accent); }
+  .search-input { flex: 1; min-width: 180px; }
+
+  .btn-ghost {
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .btn-ghost.has-active { border-color: var(--yellow-tx); color: var(--yellow-tx); }
+
+  .filters-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .filters-grid.collapsed { display: none; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .teams-bar {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .teams-bar.collapsed { display: none; }
+  .team-chip {
+    font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px;
+    cursor: pointer; border: 2px solid transparent; opacity: 0.45; transition: 0.12s;
+  }
+  .team-chip.selected { opacity: 1; border-color: #fff; transform: scale(1.04); }
+  .team-chip.all-off { opacity: 0.9; }
+
+  .lines-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .lines-row input { flex: 1; min-width: 170px; padding: 5px 8px; font-size: 12px; }
+
+  /* TABLES */
+  .table-wrap {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    padding: 8px 6px; text-align: center; border-bottom: 1px solid #1e293b;
+    white-space: nowrap;
+  }
+  thead th {
+    position: sticky; top: 0; background: #162032; color: #cbd5e1;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; cursor: pointer; user-select: none;
+  }
+  thead th:hover { color: #fff; }
+  thead th.sorted-desc::after { content: " ▼"; font-size: 9px; color: var(--accent); }
+  thead th.sorted-asc::after { content: " ▲"; font-size: 9px; color: var(--accent); }
+
+  tbody tr:hover td { background: rgba(59, 130, 246, 0.08); }
+  tbody tr.clickable { cursor: pointer; }
+  .sticky-col {
+    position: sticky; left: 0; z-index: 5; background: var(--surface);
+    text-align: left; border-right: 1px solid var(--border); min-width: 150px; max-width: 195px;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  thead th.sticky-col { z-index: 10; background: #162032; }
+  tbody tr:hover td.sticky-col { background: #172338; }
+
+  .p-cell { display: flex; align-items: center; gap: 7px; }
+  .t-badge {
+    display: inline-block; min-width: 36px; text-align: center;
+    padding: 2px 5px; border-radius: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px;
+  }
+  .p-name { font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+  .p-sub { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+
+  .hr-top { background: var(--green-bg); color: var(--green-tx); font-weight: 800; border-radius: 6px; }
+  .hr-ok  { background: var(--yellow-bg); color: var(--yellow-tx); font-weight: 700; border-radius: 6px; }
+  .hr-low { color: #64748b; }
+  .hr-bad { background: var(--red-bg); color: var(--red-tx); font-weight: 700; border-radius: 6px; }
+  .avg-cell { background: rgba(148, 163, 184, 0.08); font-weight: 800; color: #fff; }
+  .delta-pos { color: var(--green-tx); font-weight: 700; }
+  .delta-neg { color: var(--red-tx); font-weight: 700; }
+
+  .scope-DOM { color: #60a5fa; font-weight: 700; }
+  .scope-WYJAZD { color: #fbbf24; font-weight: 700; }
+  .scope-RAZEM { color: #e2e8f0; font-weight: 700; }
+
+  /* CALCULATOR CARDS */
+  .cards-3 {
+    display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px;
+  }
+  @media (min-width: 900px) { .cards-3 { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .card-hdr {
+    padding: 9px 12px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+    text-transform: uppercase; color: #fff;
+  }
+  .card-hdr.blue { background: #1d4ed8; }
+  .card-hdr.teal { background: #0f766e; }
+  .card-hdr.green { background: #15803d; }
+  .kv-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 12px; border-bottom: 1px solid #1e293b; font-size: 13px;
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-lbl { color: #cbd5e1; }
+  .kv-val { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .pill-sm { padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+
+  .alert-trade {
+    margin-top: 8px; padding: 7px 10px; border-radius: 8px;
+    background: var(--yellow-bg); color: var(--yellow-tx); font-size: 12px; font-weight: 700;
+    display: none;
+  }
+  .bar-bg {
+    width: 68px; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 99px; }
+
+  .empty-state {
+    text-align: center; padding: 36px 16px; color: var(--muted);
+  }
+  .legend-note {
+    font-size: 11.5px; color: var(--muted); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>NBA STS ANALYZER</h1>
+      <span class="meta-pill" id="metaBadge">Ładowanie...</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="players">Zawodnicy</button>
+      <button class="tab-btn" data-tab="calc">Kalkulator typu</button>
+      <button class="tab-btn" data-tab="teams">Drużyny O/U</button>
+    </nav>
+  </div>
+</header>
+
+<main id="appRoot">
+  <!-- ================= WIDOK 1: ZAWODNICY ================= -->
+  <section id="view-players" class="view active">
+    <div class="panel">
+      <div class="cat-bar" id="catBar">
+        <button class="cat-btn active" data-cat="PTS">Punkty (PTS)</button>
+        <button class="cat-btn" data-cat="REB">Zbiórki (REB)</button>
+        <button class="cat-btn" data-cat="AST">Asysty (AST)</button>
+        <button class="cat-btn" data-cat="3PM">Trójki (3PM)</button>
+        <button class="cat-btn" data-cat="PRA">Łączone (PRA)</button>
+      </div>
+
+      <div class="search-row">
+        <input id="pSearch" class="input search-input" type="text" placeholder="Szukaj zawodnika lub klubu (np. jokic, BOS)..." />
+        <button id="toggleTeamsBtn" class="btn-ghost">Drużyny (Wszystkie)</button>
+        <button id="toggleFiltersBtn" class="btn-ghost">Filtry & OUT</button>
+        <button id="resetAllBtn" class="btn-ghost">Reset</button>
+      </div>
+
+      <div id="pTeamsBar" class="teams-bar collapsed"></div>
+
+      <div id="pFiltersGrid" class="filters-grid collapsed">
+        <div class="field">
+          <label>Min. minut</label>
+          <input id="fMinMin" class="input" type="text" inputmode="decimal" value="0" />
+        </div>
+        <div class="field">
+          <label>Odetnij zaniżone (&lt;70%)</label>
+          <select id="fCutLow">
+            <option value="TAK" selected>TAK</option>
+            <option value="NIE">NIE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Okres (ostatnie N)</label>
+          <select id="fLastN">
+            <option value="99" selected>Cały sezon</option>
+            <option value="20">Ostatnie 20 (L20)</option>
+            <option value="10">Ostatnie 10 (L10)</option>
+            <option value="5">Ostatnie 5 (L5)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Teren</label>
+          <select id="fLoc">
+            <option value="RAZEM" selected>RAZEM</option>
+            <option value="DOM">DOM</option>
+            <option value="WYJAZD">WYJAZD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>OUT 1 (kontuzja kolegi)</label>
+          <input id="fOut1" class="input" list="allPlayersList" placeholder="Wpisz nazwisko..." />
+        </div>
+        <div class="field">
+          <label>OUT 2 (opcjonalnie)</label>
+          <input id="fOut2" class="input" list="allPlayersList" placeholder="Wpisz nazwisko..." />
+        </div>
+      </div>
+
+      <div class="lines-row">
+        <span>Progi STS:</span>
+        <input id="fLinesInput" class="input" type="text" />
+        <button id="resetLinesBtn" class="btn-ghost" style="padding:5px 9px;">Domyślne</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="playersTable">
+        <thead><tr id="playersThead"></tr></thead>
+        <tbody id="playersTbody"></tbody>
+      </table>
+    </div>
+    <div class="legend-note">
+      <span>Kliknij wiersz zawodnika, żeby otworzyć jego <b>Kalkulator typu</b> i log 20 meczów.</span>
+      <span style="color:var(--green-tx)">■ ≥ 80% TOP</span>
+      <span style="color:var(--yellow-tx)">■ 65–79% OK</span>
+    </div>
+  </section>
+
+  <!-- ================= WIDOK 2: KALKULATOR TYPU ================= -->
+  <section id="view-calc" class="view">
+    <div class="panel">
+      <div class="filters-grid" style="margin-top:0; padding-top:0; border-top:none;">
+        <div class="field" style="grid-column: span 2;">
+          <label>Zawodnik</label>
+          <input id="cPlayer" class="input" list="activePlayersList" placeholder="Wpisz imię lub nazwisko..." />
+        </div>
+        <div class="field">
+          <label>Statystyka</label>
+          <select id="cStat">
+            <option value="PTS">PTS (Punkty)</option>
+            <option value="REB">REB (Zbiórki)</option>
+            <option value="AST">AST (Asysty)</option>
+            <option value="3PM">3PM (Trójki)</option>
+            <option value="PRA">PRA (Łączone)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Linia (np. 15 lub 14,5)</label>
+          <input id="cLine" class="input" type="text" inputmode="decimal" value="20" />
+        </div>
+        <div class="field">
+          <label>Kurs buka (np. 1,80)</label>
+          <input id="cOdds" class="input" type="text" inputmode="decimal" value="1.80" />
+        </div>
+        <div class="field">
+          <label>Podatek</label>
+          <select id="cTax">
+            <option value="12" selected>12% (STS)</option>
+            <option value="0">0% (Bez podatku)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Odetnij zaniż. min.</label>
+          <select id="cCutLow">
+            <option value="TAK" selected>TAK</option>
+            <option value="NIE">NIE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Bez kolegi (OUT)</label>
+          <input id="cOut" class="input" list="allPlayersList" placeholder="Opcjonalnie..." />
+        </div>
+      </div>
+      <div id="cTradeAlert" class="alert-trade">UWAGA: Ten zawodnik zmienił klub w trakcie sezonu — poniższe liczby obejmują wyłącznie mecze w aktualnym zespole.</div>
+    </div>
+
+    <div id="calcContent">
+      <div class="cards-3">
+        <div class="card">
+          <div class="card-hdr blue" id="cCard1Hdr">HIT RATE: OKRESY I TEREN</div>
+          <div id="cCard1Body"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr teal">ROZKŁAD I STABILNOŚĆ (L20)</div>
+          <div id="cCard2Body"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr green">VALUE I KURS FAIR (PODATEK)</div>
+          <div id="cCard3Body"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Data</th><th>Mecz</th><th>Teren</th><th>MIN</th><th>Norma</th>
+              <th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>PRA</th><th>Wybrana</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cLogsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WIDOK 3: DRUŻYNY O/U ================= -->
+  <section id="view-teams" class="view">
+    <div class="panel">
+      <div class="search-row">
+        <div class="field" style="min-width:120px;">
+          <label>Linia meczu (O/U)</label>
+          <input id="tLine" class="input" type="text" inputmode="decimal" value="220.5" />
+        </div>
+        <div class="field" style="min-width:130px;">
+          <label>Zakres</label>
+          <select id="tScope">
+            <option value="RAZEM" selected>RAZEM</option>
+            <option value="DOM">DOM</option>
+            <option value="WYJAZD">WYJAZD</option>
+            <option value="ALL">Wszystkie (3 wiersze)</option>
+          </select>
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <label>&nbsp;</label>
+          <button id="tToggleTeamsBtn" class="btn-ghost">Filtruj drużyny</button>
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <label>&nbsp;</label>
+          <button id="tTogglePresetsBtn" class="btn-ghost">Pokaż progi O/U</button>
+        </div>
+      </div>
+      <div id="tTeamsBar" class="teams-bar collapsed"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="teamsThead"></tr></thead>
+        <tbody id="teamsTbody"></tbody>
+      </table>
+    </div>
+    <div class="legend-note">
+      <span><b>DRTG</b>: wyższa wartość = słabsza obrona (lepiej pod Over). Porównuj <b>DOM</b> gospodarza z <b>WYJAZD</b> gościa.</span>
+    </div>
+  </section>
+</main>
+
+<datalist id="activePlayersList"></datalist>
+<datalist id="allPlayersList"></datalist>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const DATA = window.NBA_DATA;
+  if (!DATA) {
+    document.getElementById('appRoot').innerHTML =
+      '<div class="panel empty-state"><h2>Brak pliku data.js</h2><p style="margin-top:8px">Uruchom najpierw <b>aktualizuj.bat</b> lub <code>python nba_sts_excel.py</code>, aby pobrać dane NBA.</p></div>';
+    return;
+  }
+
+  const STAT_IDX = { PTS: 5, REB: 6, AST: 7, '3PM': 8, PRA: 9 };
+  const norm = s => (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const parseNum = (v, fb = NaN) => {
+    if (v === null || v === undefined || v === '') return fb;
+    const n = Number(String(v).trim().replace(',', '.'));
+    return Number.isFinite(n) ? n : fb;
+  };
+  const fmt1 = v => Number.isFinite(v) ? v.toFixed(1) : '-';
+  const fmt2 = v => Number.isFinite(v) ? v.toFixed(2) : '-';
+  const fmtPct = (v, dec = 0) => Number.isFinite(v) ? (v * 100).toFixed(dec) + '%' : '-';
+  const floorPct = (arr, t = 0.8) => {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    return s[Math.min(Math.max(Math.floor(s.length * (1 - t)), 0), s.length - 1)];
+  };
+  const ceilPct = (arr, t = 0.8) => {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    return s[Math.min(Math.max(Math.ceil(s.length * t) - 1, 0), s.length - 1)];
+  };
+  const median = arr => {
+    if (!arr.length) return NaN;
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  const teamBadge = abbr => {
+    const [bg, fg] = DATA.config.colors[abbr] || ['#334155', '#ffffff'];
+    return `<span class="t-badge" style="background:${bg};color:${fg}">${abbr}</span>`;
+  };
+
+  // Mapy wyszukiwania bez polskich znaków
+  const playerByNorm = new Map();
+  DATA.players.forEach(p => playerByNorm.set(norm(p.n), p));
+  const played10ByNorm = new Map();
+  Object.entries(DATA.played10).forEach(([name, info]) => {
+    played10ByNorm.set(norm(name), { name, t: info.t, set: new Set(info.g) });
+  });
+
+  const findActivePlayer = q => {
+    const k = norm(q);
+    if (!k) return null;
+    if (playerByNorm.has(k)) return playerByNorm.get(k);
+    return DATA.players.find(p => norm(p.n).includes(k)) || null;
+  };
+  const findOutPlayer = q => {
+    const k = norm(q);
+    if (!k) return null;
+    if (played10ByNorm.has(k)) return played10ByNorm.get(k);
+    for (const [nk, val] of played10ByNorm.entries()) {
+      if (nk.includes(k)) return val;
+    }
+    return null;
+  };
+
+  // Nagłówek i listy autouzupełniania
+  document.getElementById('metaBadge').textContent = `Sezon ${DATA.season} • Stan: ${DATA.updated}`;
+  document.getElementById('activePlayersList').innerHTML =
+    DATA.players.map(p => `<option value="${p.n}">${p.t}</option>`).join('');
+  document.getElementById('allPlayersList').innerHTML =
+    Object.entries(DATA.played10).map(([n, o]) => `<option value="${n}">${o.t}</option>`).join('');
+
+  // ================= STAN APLIKACJI =================
+  const state = {
+    cat: 'PTS',
+    customLines: JSON.parse(JSON.stringify(DATA.config.lines)),
+    selectedTeamsP: new Set(),
+    selectedTeamsT: new Set(),
+    sortP: { key: 'default', dir: 1 },
+    sortT: { key: 'team', dir: 1 },
+    showPresetsT: window.innerWidth >= 1024,
+  };
+
+  // Zakładki
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Budowanie pasków drużyn (Zawodnicy + Drużyny O/U)
+  const allTeams = DATA.teams.map(t => t.t);
+  function renderTeamChips(containerId, selectedSet, btnId, onChange) {
+    const el = document.getElementById(containerId);
+    const noneSel = selectedSet.size === 0;
+    el.innerHTML = allTeams.map(abbr => {
+      const [bg, fg] = DATA.config.colors[abbr] || ['#334155', '#fff'];
+      const cls = selectedSet.has(abbr) ? 'selected' : (noneSel ? 'all-off' : '');
+      return `<button type="button" class="team-chip ${cls}" data-t="${abbr}" style="background:${bg};color:${fg}">${abbr}</button>`;
+    }).join('') + (selectedSet.size ? `<button type="button" class="btn-ghost" data-clear="1" style="padding:3px 8px;font-size:11px;">Wyczyść</button>` : '');
+
+    const btn = document.getElementById(btnId);
+    btn.textContent = selectedSet.size ? `Drużyny (${[...selectedSet].join(', ')})` : 'Drużyny (Wszystkie)';
+    btn.classList.toggle('has-active', selectedSet.size > 0);
+
+    el.querySelectorAll('[data-t]').forEach(ch => ch.addEventListener('click', () => {
+      const t = ch.dataset.t;
+      if (selectedSet.has(t)) selectedSet.delete(t); else selectedSet.add(t);
+      renderTeamChips(containerId, selectedSet, btnId, onChange);
+      onChange();
+    }));
+    const clr = el.querySelector('[data-clear]');
+    if (clr) clr.addEventListener('click', () => {
+      selectedSet.clear();
+      renderTeamChips(containerId, selectedSet, btnId, onChange);
+      onChange();
+    });
+  }
+
+  // ================= WIDOK 1: ZAWODNICY =================
+  const fLinesInput = document.getElementById('fLinesInput');
+  const syncLinesInput = () => { fLinesInput.value = state.customLines[state.cat].join(', '); };
+  syncLinesInput();
+
+  document.getElementById('catBar').querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.cat = btn.dataset.cat;
+      if (state.sortP.key.startsWith('thr_')) state.sortP = { key: 'default', dir: 1 };
+      syncLinesInput();
+      renderPlayers();
+    });
+  });
+
+  fLinesInput.addEventListener('input', () => {
+    const parsed = fLinesInput.value.split(/[;,\s]+/).map(x => parseNum(x)).filter(x => Number.isFinite(x) && x >= 0);
+    if (parsed.length) {
+      state.customLines[state.cat] = parsed;
+      renderPlayers();
+    }
+  });
+  document.getElementById('resetLinesBtn').addEventListener('click', () => {
+    state.customLines[state.cat] = [...DATA.config.lines[state.cat]];
+    syncLinesInput();
+    renderPlayers();
+  });
+
+  document.getElementById('toggleTeamsBtn').addEventListener('click', () => {
+    document.getElementById('pTeamsBar').classList.toggle('collapsed');
+  });
+  document.getElementById('toggleFiltersBtn').addEventListener('click', () => {
+    document.getElementById('pFiltersGrid').classList.toggle('collapsed');
+  });
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    document.getElementById('pSearch').value = '';
+    document.getElementById('fMinMin').value = '0';
+    document.getElementById('fCutLow').value = 'TAK';
+    document.getElementById('fLastN').value = '99';
+    document.getElementById('fLoc').value = 'RAZEM';
+    document.getElementById('fOut1').value = '';
+    document.getElementById('fOut2').value = '';
+    state.selectedTeamsP.clear();
+    state.sortP = { key: 'default', dir: 1 };
+    renderTeamChips('pTeamsBar', state.selectedTeamsP, 'toggleTeamsBtn', renderPlayers);
+    renderPlayers();
+  });
+
+  ['pSearch', 'fMinMin', 'fCutLow', 'fLastN', 'fLoc', 'fOut1', 'fOut2'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderPlayers);
+    document.getElementById(id).addEventListener('change', renderPlayers);
+  });
+
+  function renderPlayers() {
+    const q = norm(document.getElementById('pSearch').value);
+    const minMin = parseNum(document.getElementById('fMinMin').value, 0);
+    const cutLow = document.getElementById('fCutLow').value === 'TAK';
+    const lastN = parseInt(document.getElementById('fLastN').value, 10) || 99;
+    const loc = document.getElementById('fLoc').value;
+    const out1 = findOutPlayer(document.getElementById('fOut1').value);
+    const out2 = findOutPlayer(document.getElementById('fOut2').value);
+
+    const activeFilterCount = (minMin > 0 ? 1 : 0) + (!cutLow ? 1 : 0) + (lastN < 99 ? 1 : 0) + (loc !== 'RAZEM' ? 1 : 0) + (out1 ? 1 : 0) + (out2 ? 1 : 0);
+    const fBtn = document.getElementById('toggleFiltersBtn');
+    fBtn.textContent = activeFilterCount ? `Filtry & OUT (${activeFilterCount})` : 'Filtry & OUT';
+    fBtn.classList.toggle('has-active', activeFilterCount > 0);
+
+    const lines = state.customLines[state.cat];
+    const sIdx = STAT_IDX[state.cat];
+
+    // Nagłówki tabeli
+    const cols = [
+      { key: 'default', lbl: 'Zawodnik', cls: 'sticky-col' },
+      { key: 'mF', lbl: 'M' },
+      { key: 'minF', lbl: 'MIN' },
+      { key: 'dMin', lbl: 'Δ MIN' },
+      { key: 'avg', lbl: `Śr. ${state.cat}` },
+      ...lines.map((thr, i) => ({ key: `thr_${i}`, lbl: `${thr}+` })),
+    ];
+    const thead = document.getElementById('playersThead');
+    thead.innerHTML = cols.map(c => {
+      const sCls = state.sortP.key === c.key ? (state.sortP.dir === -1 ? 'sorted-desc' : 'sorted-asc') : '';
+      return `<th class="${c.cls || ''} ${sCls}" data-sort="${c.key}">${c.lbl}</th>`;
+    }).join('');
+    thead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortP.key === k) state.sortP.dir *= -1;
+      else state.sortP = { key: k, dir: k === 'default' ? 1 : -1 };
+      renderPlayers();
+    }));
+
+    // Obliczenia
+    const rows = [];
+    for (const p of DATA.players) {
+      if (state.selectedTeamsP.size && !state.selectedTeamsP.has(p.t)) continue;
+      if (q && !norm(p.n).includes(q) && !norm(p.t).includes(q)) continue;
+
+      const slice = p.logs.slice(0, lastN);
+      const valid = [];
+      for (const lg of slice) {
+        if (lg[4] < minMin) continue;
+        if (cutLow && lg[10] !== 1) continue;
+        if (loc === 'DOM' && lg[3] !== 0) continue;
+        if (loc === 'WYJAZD' && lg[3] !== 1) continue;
+        if (out1 && p.t === out1.t && out1.set.has(lg[0])) continue;
+        if (out2 && p.t === out2.t && out2.set.has(lg[0])) continue;
+        valid.push(lg);
+      }
+
+      const mF = valid.length;
+      let minF = NaN, dMin = NaN, avg = NaN;
+      const hrs = lines.map(() => NaN);
+      if (mF > 0) {
+        minF = valid.reduce((a, b) => a + b[4], 0) / mF;
+        dMin = minF - p.m;
+        avg = valid.reduce((a, b) => a + b[sIdx], 0) / mF;
+        for (let i = 0; i < lines.length; i++) {
+          const thr = lines[i];
+          let hits = 0;
+          for (const lg of valid) if (lg[sIdx] >= thr) hits++;
+          hrs[i] = hits / mF;
+        }
+      }
+      rows.push({ p, mF, minF, dMin, avg, hrs });
+    }
+
+    // Sortowanie
+    const { key, dir } = state.sortP;
+    rows.sort((a, b) => {
+      if (key === 'default') {
+        const tCmp = a.p.t.localeCompare(b.p.t);
+        return (tCmp !== 0 ? tCmp : b.p.m - a.p.m) * dir;
+      }
+      const getVal = r => {
+        if (key === 'mF') return r.mF;
+        if (key === 'minF') return Number.isFinite(r.minF) ? r.minF : -999;
+        if (key === 'dMin') return Number.isFinite(r.dMin) ? r.dMin : -999;
+        if (key === 'avg') return Number.isFinite(r.avg) ? r.avg : -999;
+        const idx = parseInt(key.slice(4), 10);
+        return Number.isFinite(r.hrs[idx]) ? r.hrs[idx] : -1;
+      };
+      return (getVal(a) - getVal(b)) * dir || (b.mF - a.mF);
+    });
+
+    const tbody = document.getElementById('playersTbody');
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="${cols.length}" class="empty-state">Brak zawodników spełniających filtry.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const dCls = r.dMin >= 2.5 ? 'delta-pos' : (r.dMin <= -2.5 ? 'delta-neg' : '');
+      const dStr = Number.isFinite(r.dMin) ? (r.dMin >= 0 ? '+' : '') + r.dMin.toFixed(1) : '-';
+      const hrCells = r.hrs.map(h => {
+        if (!Number.isFinite(h)) return '<td class="hr-low">-</td>';
+        if (h === 0) return '<td class="hr-low">-</td>';
+        const cls = h >= 0.80 ? 'hr-top' : (h >= 0.65 ? 'hr-ok' : 'hr-low');
+        return `<td><span class="${cls}" style="padding:2px 5px;display:inline-block;min-width:38px;">${Math.round(h * 100)}%</span></td>`;
+      }).join('');
+
+      return `<tr class="clickable" data-player="${r.p.n}">
+        <td class="sticky-col">
+          <div class="p-cell">
+            ${teamBadge(r.p.t)}
+            <div style="min-width:0;">
+              <div class="p-name">${r.p.n}</div>
+              <div class="p-sub">${r.p.g} m. • ${r.p.m.toFixed(1)} min</div>
+            </div>
+          </div>
+        </td>
+        <td><b>${r.mF}</b></td>
+        <td>${fmt1(r.minF)}</td>
+        <td class="${dCls}">${dStr}</td>
+        <td class="avg-cell">${fmt1(r.avg)}</td>
+        ${hrCells}
+      </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('tr.clickable').forEach(tr => tr.addEventListener('click', () => {
+      openInCalculator(tr.dataset.player, state.cat);
+    }));
+  }
+
+  // ================= WIDOK 2: KALKULATOR TYPU =================
+  function openInCalculator(playerName, statCat) {
+    const p = findActivePlayer(playerName);
+    if (!p) return;
+    document.getElementById('cPlayer').value = p.n;
+    document.getElementById('cStat').value = statCat;
+    const sIdx = STAT_IDX[statCat];
+    const med = median(p.logs.map(l => l[sIdx]));
+    if (Number.isFinite(med)) {
+      document.getElementById('cLine').value = Math.max(1, Math.floor(med));
+    }
+    document.querySelector('.tab-btn[data-tab="calc"]').click();
+    renderCalc();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  ['cPlayer', 'cStat', 'cLine', 'cOdds', 'cTax', 'cCutLow', 'cOut'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderCalc);
+    document.getElementById(id).addEventListener('change', renderCalc);
+  });
+
+  function renderCalc() {
+    const p = findActivePlayer(document.getElementById('cPlayer').value);
+    const stat = document.getElementById('cStat').value;
+    const line = parseNum(document.getElementById('cLine').value);
+    const odds = parseNum(document.getElementById('cOdds').value);
+    const tax = document.getElementById('cTax').value;
+    const cutLow = document.getElementById('cCutLow').value === 'TAK';
+    const outObj = findOutPlayer(document.getElementById('cOut').value);
+
+    const content = document.getElementById('calcContent');
+    const alertEl = document.getElementById('cTradeAlert');
+    if (!p) {
+      alertEl.style.display = 'none';
+      document.getElementById('cCard1Body').innerHTML = '<div class="empty-state">Wybierz zawodnika powyżej.</div>';
+      document.getElementById('cCard2Body').innerHTML = '';
+      document.getElementById('cCard3Body').innerHTML = '';
+      document.getElementById('cLogsBody').innerHTML = '';
+      return;
+    }
+
+    alertEl.style.display = p.tr ? 'block' : 'none';
+    const sIdx = STAT_IDX[stat];
+
+    const filterLogs = (arr, locFilter = null) => arr.filter(lg => {
+      if (cutLow && lg[10] !== 1) return false;
+      if (locFilter !== null && lg[3] !== locFilter) return false;
+      if (outObj && p.t === outObj.t && outObj.set.has(lg[0])) return false;
+      return true;
+    });
+
+    const calcHR = (arr) => {
+      const tot = arr.length;
+      if (!tot || !Number.isFinite(line)) return { hits: 0, tot, pct: NaN };
+      let hits = 0;
+      for (const lg of arr) if (lg[sIdx] >= line) hits++;
+      return { hits, tot, pct: hits / tot };
+    };
+
+    const hrL5  = calcHR(filterLogs(p.logs.slice(0, 5)));
+    const hrL10 = calcHR(filterLogs(p.logs.slice(0, 10)));
+    const hrL20 = calcHR(filterLogs(p.logs.slice(0, 20)));
+    const hrSez = calcHR(filterLogs(p.logs));
+    const hrDom = calcHR(filterLogs(p.logs, 0));
+    const hrWyj = calcHR(filterLogs(p.logs, 1));
+    const wHr = (Number.isFinite(hrSez.pct) && Number.isFinite(hrL10.pct))
+      ? (hrSez.pct + hrL10.pct) / 2
+      : hrSez.pct;
+
+    const hrBadge = pct => {
+      if (!Number.isFinite(pct)) return '<span class="pill-sm hr-low">-</span>';
+      const cls = pct >= 0.75 ? 'hr-top' : (pct >= 0.60 ? 'hr-ok' : (pct < 0.50 ? 'hr-bad' : 'hr-low'));
+      return `<span class="pill-sm ${cls}">${Math.round(pct * 100)}%</span>`;
+    };
+
+    document.getElementById('cCard1Hdr').innerHTML = `${teamBadge(p.t)} &nbsp; ${p.n} — ${stat} ${Number.isFinite(line) ? line + '+' : ''}`;
+    const periods = [
+      ['Ostatnie 5 (L5)', hrL5],
+      ['Ostatnie 10 (L10)', hrL10],
+      ['Ostatnie 20 (L20)', hrL20],
+      ['Cały sezon (Klub)', hrSez],
+      ['DOM', hrDom],
+      ['WYJAZD', hrWyj],
+    ];
+    document.getElementById('cCard1Body').innerHTML = periods.map(([lbl, r]) =>
+      `<div class="kv-row">
+        <span class="kv-lbl">${lbl}</span>
+        <span class="kv-val"><span style="color:var(--muted);font-weight:500;">${r.tot ? r.hits + ' / ' + r.tot : '-'}</span>${hrBadge(r.pct)}</span>
+      </div>`
+    ).join('') + `
+      <div class="kv-row" style="background:rgba(59,130,246,0.08)">
+        <span class="kv-lbl"><b>Baza (50% Sez / 50% L10)</b></span>
+        <span class="kv-val">${hrBadge(wHr)}</span>
+      </div>`;
+
+    // Karta 2: Rozkład L20
+    const l20Raw = p.logs.slice(0, 20).filter(lg => !(outObj && p.t === outObj.t && outObj.set.has(lg[0])));
+    const l20Valid = l20Raw.filter(lg => !cutLow || lg[10] === 1);
+    const vals = l20Valid.map(lg => lg[sIdx]);
+    const avg20 = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : NaN;
+    const med20 = median(vals);
+    const minMax = vals.length ? `${Math.min(...vals)} – ${Math.max(...vals)}` : '-';
+    const okCount = l20Raw.filter(lg => lg[10] === 1).length;
+    const stabPct = l20Raw.length ? okCount / l20Raw.length : NaN;
+
+    const targetInt = Number.isFinite(line) ? Math.ceil(line) : NaN;
+    let bBig = 0, bTight = 0, bCloseMiss = 0, bFarMiss = 0;
+    if (Number.isFinite(targetInt)) {
+      for (const v of vals) {
+        if (v >= targetInt + 3) bBig++;
+        else if (v >= targetInt) bTight++;
+        else if (v >= targetInt - 2) bCloseMiss++;
+        else bFarMiss++;
+      }
+    }
+    const bar = (cnt, col) => {
+      const w = vals.length ? Math.round((cnt / vals.length) * 100) : 0;
+      return `<div class="bar-bg"><div class="bar-fill" style="width:${w}%;background:${col}"></div></div><span>${cnt} m.</span>`;
+    };
+
+    document.getElementById('cCard2Body').innerHTML = `
+      <div class="kv-row"><span class="kv-lbl"><b>Średnia (L20)</b></span><span class="kv-val">${fmt1(avg20)}</span></div>
+      <div class="kv-row"><span class="kv-lbl"><b>Mediana (L20)</b></span><span class="kv-val">${fmt1(med20)}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Zakres Min – Max (L20)</span><span class="kv-val">${minMax}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Stabilność minut (Norma OK)</span><span class="kv-val">${fmtPct(stabPct)}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Pewny zapas (+3 i więcej)</span><span class="kv-val">${bar(bBig, '#10b981')}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Na styk weszło (0 do +2)</span><span class="kv-val">${bar(bTight, '#34d399')}</span></div>
+      <div class="kv-row"><span class="kv-lbl">O włos pudło (-1 do -2)</span><span class="kv-val">${bar(bCloseMiss, '#f59e0b')}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Dużo poniżej (-3 i mniej)</span><span class="kv-val">${bar(bFarMiss, '#ef4444')}</span></div>
+    `;
+
+    // Karta 3: Value i podatek STS
+    const effOdds = Number.isFinite(odds) && odds > 0 ? (tax === '12' ? odds * 0.88 : odds) : NaN;
+    const be = Number.isFinite(effOdds) && effOdds > 0 ? 1 / effOdds : NaN;
+    const fair0 = Number.isFinite(wHr) && wHr > 0 ? 1 / wHr : NaN;
+    const fair12 = Number.isFinite(wHr) && wHr > 0 ? 1 / (wHr * 0.88) : NaN;
+    const edge = (Number.isFinite(wHr) && Number.isFinite(be)) ? wHr - be : NaN;
+    const ev = (Number.isFinite(wHr) && Number.isFinite(effOdds)) ? (wHr * effOdds) - 1 : NaN;
+    const cutCountSez = p.logs.filter(lg => lg[10] === 0).length;
+
+    let verdict = '-', vCls = 'hr-low';
+    if (Number.isFinite(ev)) {
+      if (ev >= 0.05) { verdict = 'VALUE (+EV)'; vCls = 'hr-top'; }
+      else if (ev >= 0) { verdict = 'NA STYK'; vCls = 'hr-ok'; }
+      else { verdict = 'BRAK VALUE'; vCls = 'hr-bad'; }
+    }
+    const signPct = v => Number.isFinite(v) ? (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%' : '-';
+
+    document.getElementById('cCard3Body').innerHTML = `
+      <div class="kv-row"><span class="kv-lbl">Kurs efektywny (po pod.)</span><span class="kv-val">${fmt2(effOdds)}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Próg opłacalności (BE%)</span><span class="kv-val">${fmtPct(be, 1)}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Kurs Fair (0% podatku)</span><span class="kv-val">${fmt2(fair0)}</span></div>
+      <div class="kv-row"><span class="kv-lbl"><b>Kurs Fair (12% STS)</b></span><span class="kv-val">${fmt2(fair12)}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Przewaga nad bukiem (Edge)</span><span class="kv-val">${signPct(edge)}</span></div>
+      <div class="kv-row"><span class="kv-lbl"><b>Value (EV % po podatku)</b></span><span class="kv-val"><span class="pill-sm ${vCls}">${signPct(ev)}</span></span></div>
+      <div class="kv-row"><span class="kv-lbl"><b>Werdykt matematyczny</b></span><span class="kv-val"><span class="pill-sm ${vCls}">${verdict}</span></span></div>
+      <div class="kv-row"><span class="kv-lbl">Odcięte zaniż. mecze (Sez)</span><span class="kv-val">${cutCountSez} m.</span></div>
+    `;
+
+    // Log 20 ostatnich meczów
+    document.getElementById('cLogsBody').innerHTML = l20Raw.map((lg, i) => {
+      const skipped = cutLow && lg[10] !== 1;
+      const val = lg[sIdx];
+      let stHtml = '<span class="hr-low">POMINIĘTY</span>';
+      if (!skipped && Number.isFinite(line)) {
+        stHtml = val >= line
+          ? '<span class="pill-sm hr-top">TRAFIONY</span>'
+          : '<span class="pill-sm hr-bad">PUDŁO</span>';
+      }
+      const locTxt = lg[3] === 0 ? '<span class="scope-DOM">DOM</span>' : '<span class="scope-WYJAZD">WYJ</span>';
+      const normHtml = lg[10] === 1 ? 'OK' : '<span class="pill-sm hr-ok">ZANIŻ.</span>';
+      return `<tr>
+        <td><b>${i + 1}</b></td>
+        <td>${lg[1]}</td>
+        <td>${lg[2]}</td>
+        <td>${locTxt}</td>
+        <td>${lg[4].toFixed(1)}</td>
+        <td>${normHtml}</td>
+        <td>${lg[5]}</td><td>${lg[6]}</td><td>${lg[7]}</td><td>${lg[8]}</td><td>${lg[9]}</td>
+        <td class="avg-cell">${skipped ? '-' : val}</td>
+        <td>${stHtml}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ================= WIDOK 3: DRUŻYNY O/U =================
+  document.getElementById('tToggleTeamsBtn').addEventListener('click', () => {
+    document.getElementById('tTeamsBar').classList.toggle('collapsed');
+  });
+  const presetsBtn = document.getElementById('tTogglePresetsBtn');
+  const syncPresetsBtn = () => {
+    presetsBtn.textContent = state.showPresetsT ? 'Ukryj progi O/U' : 'Pokaż progi O/U';
+    presetsBtn.classList.toggle('has-active', state.showPresetsT);
+  };
+  syncPresetsBtn();
+  presetsBtn.addEventListener('click', () => {
+    state.showPresetsT = !state.showPresetsT;
+    syncPresetsBtn();
+    renderTeams();
+  });
+
+  ['tLine', 'tScope'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderTeams);
+    document.getElementById(id).addEventListener('change', renderTeams);
+  });
+
+  function renderTeams() {
+    const line = parseNum(document.getElementById('tLine').value, 220.5);
+    const scopeSel = document.getElementById('tScope').value;
+    const scopes = scopeSel === 'ALL' ? ['RAZEM', 'DOM', 'WYJAZD'] : [scopeSel];
+    const presets = state.showPresetsT ? DATA.config.teamLines : [];
+
+    const cols = [
+      { key: 'team', lbl: 'Klub', cls: 'sticky-col' },
+      { key: 'scope', lbl: 'Zakres' },
+      { key: 'games', lbl: 'M' },
+      { key: 'overPct', lbl: `OVER ${line}` },
+      { key: 'underPct', lbl: `UNDER ${line}` },
+      { key: 'overRec', lbl: 'O L10/5' },
+      { key: 'avgTot', lbl: 'Śr. Tot' },
+      { key: 'avgRec', lbl: 'L10/5' },
+      { key: 'avgGF', lbl: 'Zdob.' },
+      { key: 'avgGA', lbl: 'Strac.' },
+      { key: 'pace', lbl: 'Pace' },
+      { key: 'ortg', lbl: 'ORTG' },
+      { key: 'drtg', lbl: 'DRTG' },
+      { key: 'f80', lbl: 'Floor 80%' },
+      { key: 'c80', lbl: 'Sufit 80%' },
+      ...presets.map((p, i) => ({ key: `pre_${i}`, lbl: `O ${p}` })),
+    ];
+
+    const thead = document.getElementById('teamsThead');
+    thead.innerHTML = cols.map(c => {
+      const sCls = state.sortT.key === c.key ? (state.sortT.dir === -1 ? 'sorted-desc' : 'sorted-asc') : '';
+      return `<th class="${c.cls || ''} ${sCls}" data-sort="${c.key}">${c.lbl}</th>`;
+    }).join('');
+    thead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (state.sortT.key === k) state.sortT.dir *= -1;
+      else state.sortT = { key: k, dir: k === 'team' ? 1 : -1 };
+      renderTeams();
+    }));
+
+    const rows = [];
+    for (const tm of DATA.teams) {
+      if (state.selectedTeamsT.size && !state.selectedTeamsT.has(tm.t)) continue;
+      for (const sc of scopes) {
+        const sub = sc === 'RAZEM' ? tm.logs : tm.logs.filter(l => (sc === 'DOM' ? l[1] === 0 : l[1] === 1));
+        if (!sub.length) continue;
+        const rec = sub.slice(0, sc === 'RAZEM' ? 10 : 5);
+        const totPoss = sub.reduce((a, b) => a + b[5], 0);
+        const totMin  = sub.reduce((a, b) => a + b[6], 0);
+        const totPts  = sub.reduce((a, b) => a + b[2], 0);
+        const totOpp  = sub.reduce((a, b) => a + b[3], 0);
+        const tots = sub.map(l => l[4]);
+
+        rows.push({
+          team: tm.t, scope: sc, games: sub.length,
+          avgTot: tots.reduce((a, b) => a + b, 0) / sub.length,
+          avgRec: rec.reduce((a, b) => a + b[4], 0) / rec.length,
+          avgGF: totPts / sub.length,
+          avgGA: totOpp / sub.length,
+          pace: totMin > 0 ? 48 * totPoss / totMin : 0,
+          ortg: totPoss > 0 ? 100 * totPts / totPoss : 0,
+          drtg: totPoss > 0 ? 100 * totOpp / totPoss : 0,
+          f80: floorPct(tots, 0.8),
+          c80: ceilPct(tots, 0.8),
+          overPct: sub.filter(l => l[4] > line).length / sub.length,
+          underPct: sub.filter(l => l[4] < line).length / sub.length,
+          overRec: rec.filter(l => l[4] > line).length / rec.length,
+          pre: presets.map(pr => sub.filter(l => l[4] > pr).length / sub.length),
+        });
+      }
+    }
+
+    const { key, dir } = state.sortT;
+    rows.sort((a, b) => {
+      if (key === 'team') return a.team.localeCompare(b.team) * dir;
+      if (key === 'scope') return a.scope.localeCompare(b.scope) * dir;
+      if (key.startsWith('pre_')) {
+        const idx = parseInt(key.slice(4), 10);
+        return (a.pre[idx] - b.pre[idx]) * dir;
+      }
+      return (a[key] - b[key]) * dir;
+    });
+
+    const pctCell = v => {
+      const cls = v >= 0.70 ? 'hr-top' : (v <= 0.30 ? 'hr-bad' : '');
+      return `<td><span class="${cls}" style="padding:2px 6px;border-radius:6px;display:inline-block;min-width:40px;">${Math.round(v * 100)}%</span></td>`;
+    };
+
+    document.getElementById('teamsTbody').innerHTML = rows.map(r => `
+      <tr>
+        <td class="sticky-col" style="min-width:74px;max-width:80px;">${teamBadge(r.team)}</td>
+        <td class="scope-${r.scope}">${r.scope}</td>
+        <td>${r.games}</td>
+        ${pctCell(r.overPct)}
+        ${pctCell(r.underPct)}
+        ${pctCell(r.overRec)}
+        <td class="avg-cell">${r.avgTot.toFixed(1)}</td>
+        <td>${r.avgRec.toFixed(1)}</td>
+        <td>${r.avgGF.toFixed(1)}</td>
+        <td>${r.avgGA.toFixed(1)}</td>
+        <td><b>${r.pace.toFixed(1)}</b></td>
+        <td>${r.ortg.toFixed(1)}</td>
+        <td><b>${r.drtg.toFixed(1)}</b></td>
+        <td>${r.f80}</td>
+        <td>${r.c80}</td>
+        ${r.pre.map(pctCell).join('')}
+      </tr>
+    `).join('');
+  }
+
+  // Start aplikacji
+  renderTeamChips('pTeamsBar', state.selectedTeamsP, 'toggleTeamsBtn', renderPlayers);
+  renderTeamChips('tTeamsBar', state.selectedTeamsT, 'tToggleTeamsBtn', renderTeams);
+  renderPlayers();
+  renderTeams();
+
+  // Domyślny gracz w kalkulatorze (najlepszy strzelec ligi)
+  if (DATA.players.length) {
+    const topScorer = [...DATA.players].sort((a, b) => {
+      const aPts = a.logs.reduce((s, l) => s + l[5], 0) / a.logs.length;
+      const bPts = b.logs.reduce((s, l) => s + l[5], 0) / b.logs.length;
+      return bPts - aPts;
+    })[0];
+    document.getElementById('cPlayer').value = topScorer.n;
+    renderCalc();
+  }
+})();
+</script>
+</body>
+</html>
