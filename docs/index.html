@@ -30,7 +30,6 @@
     line-height: 1.4;
     padding-bottom: 40px;
   }
-  /* TOPBAR */
   header {
     position: sticky; top: 0; z-index: 40;
     background: rgba(11, 17, 32, 0.94);
@@ -61,7 +60,6 @@
   .view { display: none; }
   .view.active { display: block; }
 
-  /* CONTROLS & CARDS */
   .panel {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
@@ -81,10 +79,10 @@
   .search-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .input, select {
     background: #0f172a; color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none;
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; width: 100%;
   }
   .input:focus, select:focus { border-color: var(--accent); }
-  .search-input { flex: 1; min-width: 180px; }
+  .search-input { flex: 1; min-width: 180px; width: auto; }
 
   .btn-ghost {
     background: var(--surface2); color: var(--text); border: 1px solid var(--border);
@@ -95,12 +93,16 @@
   .btn-ghost.has-active { border-color: var(--yellow-tx); color: var(--yellow-tx); }
 
   .filters-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
     gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
   }
   .filters-grid.collapsed { display: none; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .mate-pair { display: grid; grid-template-columns: 1fr 112px; gap: 6px; }
+  .mate-hint { font-size: 11px; min-height: 15px; color: var(--green-tx); font-weight: 600; }
+  .mate-hint.err { color: var(--red-tx); }
+  @media (min-width: 640px) { .span-2-sm { grid-column: span 2; } }
 
   .teams-bar {
     display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; padding-top: 10px;
@@ -119,9 +121,8 @@
     margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
     font-size: 12px; color: var(--muted);
   }
-  .lines-row input { flex: 1; min-width: 170px; padding: 5px 8px; font-size: 12px; }
+  .lines-row input { flex: 1; min-width: 170px; width: auto; padding: 5px 8px; font-size: 12px; }
 
-  /* TABLES */
   .table-wrap {
     overflow-x: auto; -webkit-overflow-scrolling: touch;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -141,6 +142,7 @@
 
   tbody tr:hover td { background: rgba(59, 130, 246, 0.08); }
   tbody tr.clickable { cursor: pointer; }
+  tbody tr.dimmed { opacity: 0.50; }
   .sticky-col {
     position: sticky; left: 0; z-index: 5; background: var(--surface);
     text-align: left; border-right: 1px solid var(--border); min-width: 150px; max-width: 195px;
@@ -161,15 +163,16 @@
   .hr-ok  { background: var(--yellow-bg); color: var(--yellow-tx); font-weight: 700; border-radius: 6px; }
   .hr-low { color: #64748b; }
   .hr-bad { background: var(--red-bg); color: var(--red-tx); font-weight: 700; border-radius: 6px; }
+  .hr-muted-pill { background: rgba(148, 163, 184, 0.14); color: #94a3b8; font-weight: 700; border-radius: 6px; }
   .avg-cell { background: rgba(148, 163, 184, 0.08); font-weight: 800; color: #fff; }
   .delta-pos { color: var(--green-tx); font-weight: 700; }
   .delta-neg { color: var(--red-tx); font-weight: 700; }
+  .small-sample { color: var(--yellow-tx); font-weight: 800; }
 
   .scope-DOM { color: #60a5fa; font-weight: 700; }
   .scope-WYJAZD { color: #fbbf24; font-weight: 700; }
   .scope-RAZEM { color: #e2e8f0; font-weight: 700; }
 
-  /* CALCULATOR CARDS */
   .cards-3 {
     display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px;
   }
@@ -192,21 +195,34 @@
   .kv-row:last-child { border-bottom: none; }
   .kv-lbl { color: #cbd5e1; }
   .kv-val { font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .pill-sm { padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+  .pill-sm { padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; }
 
-  .alert-trade {
+  .alert-box {
     margin-top: 8px; padding: 7px 10px; border-radius: 8px;
     background: var(--yellow-bg); color: var(--yellow-tx); font-size: 12px; font-weight: 700;
     display: none;
   }
-  .bar-bg {
-    width: 68px; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden;
+  .alert-info { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+
+  .split-bar {
+    display: none; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px;
   }
+  @media (min-width: 600px) { .split-bar { grid-template-columns: 1fr 1fr; } }
+  .split-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; cursor: pointer; transition: 0.15s; text-align: left;
+  }
+  .split-card:hover { border-color: var(--accent); }
+  .split-card.active-in { border-color: var(--green-tx); background: rgba(16, 185, 129, 0.09); }
+  .split-card.active-out { border-color: var(--red-tx); background: rgba(239, 68, 68, 0.09); }
+  .split-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; display:flex; justify-content:space-between; }
+  .split-stats { font-size: 13px; color: var(--text); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .split-note { font-size: 11px; color: var(--muted); grid-column: 1 / -1; }
+
+  .bar-bg { width: 68px; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 99px; }
 
-  .empty-state {
-    text-align: center; padding: 36px 16px; color: var(--muted);
-  }
+  .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); }
   .legend-note {
     font-size: 11.5px; color: var(--muted); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 12px;
   }
@@ -243,7 +259,7 @@
       <div class="search-row">
         <input id="pSearch" class="input search-input" type="text" placeholder="Szukaj zawodnika lub klubu (np. jokic, BOS)..." />
         <button id="toggleTeamsBtn" class="btn-ghost">Drużyny (Wszystkie)</button>
-        <button id="toggleFiltersBtn" class="btn-ghost">Filtry & OUT</button>
+        <button id="toggleFiltersBtn" class="btn-ghost">Filtry &amp; Lider</button>
         <button id="resetAllBtn" class="btn-ghost">Reset</button>
       </div>
 
@@ -257,8 +273,8 @@
         <div class="field">
           <label>Odetnij zaniżone (&lt;70%)</label>
           <select id="fCutLow">
-            <option value="TAK" selected>TAK</option>
-            <option value="NIE">NIE</option>
+            <option value="NIE" selected>NIE (uczciwa baza)</option>
+            <option value="TAK">TAK (tylko pełne)</option>
           </select>
         </div>
         <div class="field">
@@ -278,13 +294,27 @@
             <option value="WYJAZD">WYJAZD</option>
           </select>
         </div>
-        <div class="field">
-          <label>OUT 1 (kontuzja kolegi)</label>
-          <input id="fOut1" class="input" list="allPlayersList" placeholder="Wpisz nazwisko..." />
+        <div class="field span-2-sm">
+          <label>Gracz 1 (absencja / powrót lidera)</label>
+          <div class="mate-pair">
+            <input id="fOut1" class="input" list="allPlayersList" placeholder="Wpisz nazwisko..." />
+            <select id="fMode1">
+              <option value="OUT" selected>BEZ (OUT)</option>
+              <option value="IN">Z (IN)</option>
+            </select>
+          </div>
+          <div id="fHint1" class="mate-hint"></div>
         </div>
-        <div class="field">
-          <label>OUT 2 (opcjonalnie)</label>
-          <input id="fOut2" class="input" list="allPlayersList" placeholder="Wpisz nazwisko..." />
+        <div class="field span-2-sm">
+          <label>Gracz 2 (opcjonalnie)</label>
+          <div class="mate-pair">
+            <input id="fOut2" class="input" list="allPlayersList" placeholder="Wpisz nazwisko..." />
+            <select id="fMode2">
+              <option value="OUT" selected>BEZ (OUT)</option>
+              <option value="IN">Z (IN)</option>
+            </select>
+          </div>
+          <div id="fHint2" class="mate-hint"></div>
         </div>
       </div>
 
@@ -305,6 +335,7 @@
       <span>Kliknij wiersz zawodnika, żeby otworzyć jego <b>Kalkulator typu</b> i log 20 meczów.</span>
       <span style="color:var(--green-tx)">■ ≥ 80% TOP</span>
       <span style="color:var(--yellow-tx)">■ 65–79% OK</span>
+      <span>• <b>Z (IN)</b> = pełny mecz kolegi (≥60% mediany) • <b>BEZ (OUT)</b> = kolega &lt; 10 min • Żółte <b>M</b> = mała próba (&lt;5 m.).</span>
     </div>
   </section>
 
@@ -312,7 +343,7 @@
   <section id="view-calc" class="view">
     <div class="panel">
       <div class="filters-grid" style="margin-top:0; padding-top:0; border-top:none;">
-        <div class="field" style="grid-column: span 2;">
+        <div class="field span-2-sm">
           <label>Zawodnik</label>
           <input id="cPlayer" class="input" list="activePlayersList" placeholder="Wpisz imię lub nazwisko..." />
         </div>
@@ -324,6 +355,13 @@
             <option value="AST">AST (Asysty)</option>
             <option value="3PM">3PM (Trójki)</option>
             <option value="PRA">PRA (Łączone)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Kierunek</label>
+          <select id="cDir">
+            <option value="OVER" selected>OVER (≥ linia)</option>
+            <option value="UNDER">UNDER (&lt; linia)</option>
           </select>
         </div>
         <div class="field">
@@ -342,19 +380,39 @@
           </select>
         </div>
         <div class="field">
-          <label>Odetnij zaniż. min.</label>
-          <select id="cCutLow">
-            <option value="TAK" selected>TAK</option>
-            <option value="NIE">NIE</option>
+          <label>Baza do Value (EV)</label>
+          <select id="cEvBase">
+            <option value="SEZ" selected>Cały filtr (uczciwa)</option>
+            <option value="W50">50% Sezon / 50% L10</option>
+            <option value="L20">Ostatnie 20 (L20)</option>
+            <option value="L10">Ostatnie 10 (L10)</option>
           </select>
         </div>
         <div class="field">
-          <label>Bez kolegi (OUT)</label>
-          <input id="cOut" class="input" list="allPlayersList" placeholder="Opcjonalnie..." />
+          <label>Odetnij zaniż. min.</label>
+          <select id="cCutLow">
+            <option value="NIE" selected>NIE (uczciwa baza)</option>
+            <option value="TAK">TAK (tylko pełne)</option>
+          </select>
+        </div>
+        <div class="field span-2-sm">
+          <label>Kolega / lider (filtr Z lub BEZ)</label>
+          <div class="mate-pair">
+            <input id="cOut" class="input" list="allPlayersList" placeholder="Opcjonalnie (np. Curry)..." />
+            <select id="cMode">
+              <option value="OUT" selected>BEZ (OUT)</option>
+              <option value="IN">Z (IN)</option>
+            </select>
+          </div>
+          <div id="cMateHint" class="mate-hint"></div>
         </div>
       </div>
-      <div id="cTradeAlert" class="alert-trade">UWAGA: Ten zawodnik zmienił klub w trakcie sezonu — poniższe liczby obejmują wyłącznie mecze w aktualnym zespole.</div>
+      <div id="cTradeAlert" class="alert-box">UWAGA: Ten zawodnik zmienił klub w trakcie sezonu — poniższe liczby obejmują wyłącznie mecze w aktualnym zespole.</div>
+      <div id="cRoleAlert" class="alert-box alert-info"></div>
+      <div id="cMateWarn" class="alert-box"></div>
     </div>
+
+    <div id="cSplitBar" class="split-bar"></div>
 
     <div id="calcContent">
       <div class="cards-3">
@@ -436,11 +494,13 @@
   const DATA = window.NBA_DATA;
   if (!DATA) {
     document.getElementById('appRoot').innerHTML =
-      '<div class="panel empty-state"><h2>Brak pliku data.js</h2><p style="margin-top:8px">Uruchom najpierw <b>aktualizuj.bat</b> lub <code>python nba_sts_excel.py</code>, aby pobrać dane NBA.</p></div>';
+      '<div class="panel empty-state"><h2>Brak pliku data.js</h2><p style="margin-top:8px">Uruchom najpierw <b>aktualizuj.bat</b> lub <code>python nba_tracker.py</code>, aby pobrać dane NBA.</p></div>';
     return;
   }
 
+  const CLEAN_RATIO = (DATA.config && Number.isFinite(DATA.config.cleanMinRatio)) ? DATA.config.cleanMinRatio : 0.70;
   const STAT_IDX = { PTS: 5, REB: 6, AST: 7, '3PM': 8, PRA: 9 };
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const norm = s => (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const parseNum = (v, fb = NaN) => {
     if (v === null || v === undefined || v === '') return fb;
@@ -450,15 +510,19 @@
   const fmt1 = v => Number.isFinite(v) ? v.toFixed(1) : '-';
   const fmt2 = v => Number.isFinite(v) ? v.toFixed(2) : '-';
   const fmtPct = (v, dec = 0) => Number.isFinite(v) ? (v * 100).toFixed(dec) + '%' : '-';
+
+  // Dokładny Floor/Ceil 80% (odporny na błąd IEEE 754 dla 1 - 0.8)
   const floorPct = (arr, t = 0.8) => {
     if (!arr.length) return 0;
     const s = [...arr].sort((a, b) => a - b);
-    return s[Math.min(Math.max(Math.floor(s.length * (1 - t)), 0), s.length - 1)];
+    const k = Math.ceil(s.length * t - 1e-9);
+    return s[Math.min(Math.max(s.length - k, 0), s.length - 1)];
   };
   const ceilPct = (arr, t = 0.8) => {
     if (!arr.length) return 0;
     const s = [...arr].sort((a, b) => a - b);
-    return s[Math.min(Math.max(Math.ceil(s.length * t) - 1, 0), s.length - 1)];
+    const k = Math.ceil(s.length * t - 1e-9);
+    return s[Math.min(Math.max(k - 1, 0), s.length - 1)];
   };
   const median = arr => {
     if (!arr.length) return NaN;
@@ -466,43 +530,84 @@
     const m = Math.floor(s.length / 2);
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   };
+  const getMinThreshold = logs => {
+    if (!logs.length) return 0;
+    const mins = logs.map(l => l[4]).sort((a, b) => a - b);
+    let base;
+    if (mins.length >= 8) {
+      const pos = (mins.length - 1) * 0.25;
+      const lo = Math.floor(pos), hi = Math.ceil(pos);
+      base = mins[lo] + (mins[hi] - mins[lo]) * (pos - lo);
+    } else {
+      const m = Math.floor(mins.length / 2);
+      base = mins.length % 2 ? mins[m] : (mins[m - 1] + mins[m]) / 2;
+    }
+    return base * CLEAN_RATIO;
+  };
   const teamBadge = abbr => {
     const [bg, fg] = DATA.config.colors[abbr] || ['#334155', '#ffffff'];
-    return `<span class="t-badge" style="background:${bg};color:${fg}">${abbr}</span>`;
+    return `<span class="t-badge" style="background:${bg};color:${fg}">${esc(abbr)}</span>`;
   };
 
-  // Mapy wyszukiwania bez polskich znaków
+  // Listy posortowane malejąco po minutach ("curry" -> Stephen, "james" -> LeBron!)
+  const playersByMin = [...DATA.players].sort((a, b) => b.m - a.m);
   const playerByNorm = new Map();
   DATA.players.forEach(p => playerByNorm.set(norm(p.n), p));
-  const played10ByNorm = new Map();
-  Object.entries(DATA.played10).forEach(([name, info]) => {
-    played10ByNorm.set(norm(name), { name, t: info.t, set: new Set(info.g) });
-  });
+
+  const mateByNorm = new Map();
+  const mateList = [];
+  const mateSource = DATA.teammates || {};
+  if (Object.keys(mateSource).length) {
+    Object.entries(mateSource).forEach(([name, info]) => {
+      const obj = {
+        name, nk: norm(name), t: info.t, m: Number.isFinite(info.m) ? info.m : 0,
+        g10: new Set(info.g10 || []),
+        gf: new Set(info.gf || info.g10 || []),
+      };
+      mateByNorm.set(obj.nk, obj);
+      mateList.push(obj);
+    });
+  } else if (DATA.played10) {
+    Object.entries(DATA.played10).forEach(([name, info]) => {
+      const s = new Set(info.g || []);
+      const obj = { name, nk: norm(name), t: info.t, m: 0, g10: s, gf: s };
+      mateByNorm.set(obj.nk, obj);
+      mateList.push(obj);
+    });
+  }
+  mateList.sort((a, b) => b.m - a.m);
 
   const findActivePlayer = q => {
     const k = norm(q);
     if (!k) return null;
     if (playerByNorm.has(k)) return playerByNorm.get(k);
-    return DATA.players.find(p => norm(p.n).includes(k)) || null;
+    if (k.length < 3) return null;
+    return playersByMin.find(p => norm(p.n).includes(k)) || null;
   };
-  const findOutPlayer = q => {
+  const findMate = (q, preferTeam = null) => {
     const k = norm(q);
     if (!k) return null;
-    if (played10ByNorm.has(k)) return played10ByNorm.get(k);
-    for (const [nk, val] of played10ByNorm.entries()) {
-      if (nk.includes(k)) return val;
+    if (mateByNorm.has(k)) return mateByNorm.get(k);
+    if (k.length < 3) return null;
+    if (preferTeam) {
+      const same = mateList.find(o => o.t === preferTeam && o.nk.includes(k));
+      if (same) return same;
     }
-    return null;
+    return mateList.find(o => o.nk.includes(k)) || null;
   };
+  const passMate = (lg, p, mate, mode) => {
+    if (!mate || p.t !== mate.t) return true;
+    if (p.n === mate.name) return mode === 'IN';
+    return mode === 'IN' ? mate.gf.has(lg[0]) : !mate.g10.has(lg[0]);
+  };
+  const isHit = (val, line, dir) => dir === 'UNDER' ? val < line : val >= line;
 
-  // Nagłówek i listy autouzupełniania
   document.getElementById('metaBadge').textContent = `Sezon ${DATA.season} • Stan: ${DATA.updated}`;
   document.getElementById('activePlayersList').innerHTML =
-    DATA.players.map(p => `<option value="${p.n}">${p.t}</option>`).join('');
+    playersByMin.map(p => `<option value="${esc(p.n)}">${esc(p.t)}</option>`).join('');
   document.getElementById('allPlayersList').innerHTML =
-    Object.entries(DATA.played10).map(([n, o]) => `<option value="${n}">${o.t}</option>`).join('');
+    mateList.map(o => `<option value="${esc(o.name)}">${esc(o.t)}</option>`).join('');
 
-  // ================= STAN APLIKACJI =================
   const state = {
     cat: 'PTS',
     customLines: JSON.parse(JSON.stringify(DATA.config.lines)),
@@ -513,7 +618,6 @@
     showPresetsT: window.innerWidth >= 1024,
   };
 
-  // Zakładki
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -523,7 +627,6 @@
     });
   });
 
-  // Budowanie pasków drużyn (Zawodnicy + Drużyny O/U)
   const allTeams = DATA.teams.map(t => t.t);
   function renderTeamChips(containerId, selectedSet, btnId, onChange) {
     const el = document.getElementById(containerId);
@@ -531,7 +634,7 @@
     el.innerHTML = allTeams.map(abbr => {
       const [bg, fg] = DATA.config.colors[abbr] || ['#334155', '#fff'];
       const cls = selectedSet.has(abbr) ? 'selected' : (noneSel ? 'all-off' : '');
-      return `<button type="button" class="team-chip ${cls}" data-t="${abbr}" style="background:${bg};color:${fg}">${abbr}</button>`;
+      return `<button type="button" class="team-chip ${cls}" data-t="${esc(abbr)}" style="background:${bg};color:${fg}">${esc(abbr)}</button>`;
     }).join('') + (selectedSet.size ? `<button type="button" class="btn-ghost" data-clear="1" style="padding:3px 8px;font-size:11px;">Wyczyść</button>` : '');
 
     const btn = document.getElementById(btnId);
@@ -590,21 +693,39 @@
   document.getElementById('resetAllBtn').addEventListener('click', () => {
     document.getElementById('pSearch').value = '';
     document.getElementById('fMinMin').value = '0';
-    document.getElementById('fCutLow').value = 'TAK';
+    document.getElementById('fCutLow').value = 'NIE';
     document.getElementById('fLastN').value = '99';
     document.getElementById('fLoc').value = 'RAZEM';
     document.getElementById('fOut1').value = '';
+    document.getElementById('fMode1').value = 'OUT';
     document.getElementById('fOut2').value = '';
+    document.getElementById('fMode2').value = 'OUT';
     state.selectedTeamsP.clear();
     state.sortP = { key: 'default', dir: 1 };
     renderTeamChips('pTeamsBar', state.selectedTeamsP, 'toggleTeamsBtn', renderPlayers);
     renderPlayers();
   });
 
-  ['pSearch', 'fMinMin', 'fCutLow', 'fLastN', 'fLoc', 'fOut1', 'fOut2'].forEach(id => {
+  ['pSearch', 'fMinMin', 'fCutLow', 'fLastN', 'fLoc', 'fOut1', 'fMode1', 'fOut2', 'fMode2'].forEach(id => {
     document.getElementById(id).addEventListener('input', renderPlayers);
     document.getElementById(id).addEventListener('change', renderPlayers);
   });
+
+  function updateMateHint(inputVal, mateObj, mode, hintId) {
+    const el = document.getElementById(hintId);
+    const raw = inputVal.trim();
+    if (!raw) { el.textContent = ''; el.className = 'mate-hint'; return; }
+    if (mateObj) {
+      el.textContent = `✓ ${mateObj.name} (${mateObj.t}) • ${mode === 'IN' ? 'Z (IN)' : 'BEZ (OUT)'}`;
+      el.className = 'mate-hint';
+    } else if (raw.length >= 3) {
+      el.textContent = 'Nie znaleziono zawodnika';
+      el.className = 'mate-hint err';
+    } else {
+      el.textContent = '';
+      el.className = 'mate-hint';
+    }
+  }
 
   function renderPlayers() {
     const q = norm(document.getElementById('pSearch').value);
@@ -612,18 +733,26 @@
     const cutLow = document.getElementById('fCutLow').value === 'TAK';
     const lastN = parseInt(document.getElementById('fLastN').value, 10) || 99;
     const loc = document.getElementById('fLoc').value;
-    const out1 = findOutPlayer(document.getElementById('fOut1').value);
-    const out2 = findOutPlayer(document.getElementById('fOut2').value);
 
-    const activeFilterCount = (minMin > 0 ? 1 : 0) + (!cutLow ? 1 : 0) + (lastN < 99 ? 1 : 0) + (loc !== 'RAZEM' ? 1 : 0) + (out1 ? 1 : 0) + (out2 ? 1 : 0);
+    const raw1 = document.getElementById('fOut1').value;
+    const raw2 = document.getElementById('fOut2').value;
+    const preferTeam = state.selectedTeamsP.size === 1 ? [...state.selectedTeamsP][0] : null;
+    const mate1 = findMate(raw1, preferTeam);
+    const mode1 = document.getElementById('fMode1').value;
+    const mate2 = findMate(raw2, preferTeam);
+    const mode2 = document.getElementById('fMode2').value;
+
+    updateMateHint(raw1, mate1, mode1, 'fHint1');
+    updateMateHint(raw2, mate2, mode2, 'fHint2');
+
+    const activeFilterCount = (minMin > 0 ? 1 : 0) + (cutLow ? 1 : 0) + (lastN < 99 ? 1 : 0) + (loc !== 'RAZEM' ? 1 : 0) + (mate1 ? 1 : 0) + (mate2 ? 1 : 0);
     const fBtn = document.getElementById('toggleFiltersBtn');
-    fBtn.textContent = activeFilterCount ? `Filtry & OUT (${activeFilterCount})` : 'Filtry & OUT';
+    fBtn.textContent = activeFilterCount ? `Filtry & Lider (${activeFilterCount})` : 'Filtry & Lider';
     fBtn.classList.toggle('has-active', activeFilterCount > 0);
 
     const lines = state.customLines[state.cat];
     const sIdx = STAT_IDX[state.cat];
 
-    // Nagłówki tabeli
     const cols = [
       { key: 'default', lbl: 'Zawodnik', cls: 'sticky-col' },
       { key: 'mF', lbl: 'M' },
@@ -644,23 +773,24 @@
       renderPlayers();
     }));
 
-    // Obliczenia
     const rows = [];
     for (const p of DATA.players) {
       if (state.selectedTeamsP.size && !state.selectedTeamsP.has(p.t)) continue;
       if (q && !norm(p.n).includes(q) && !norm(p.t).includes(q)) continue;
 
-      const slice = p.logs.slice(0, lastN);
-      const valid = [];
-      for (const lg of slice) {
-        if (lg[4] < minMin) continue;
-        if (cutLow && lg[10] !== 1) continue;
-        if (loc === 'DOM' && lg[3] !== 0) continue;
-        if (loc === 'WYJAZD' && lg[3] !== 1) continue;
-        if (out1 && p.t === out1.t && out1.set.has(lg[0])) continue;
-        if (out2 && p.t === out2.t && out2.set.has(lg[0])) continue;
-        valid.push(lg);
-      }
+      const scenarioLogs = p.logs.filter(lg => {
+        if (loc === 'DOM' && lg[3] !== 0) return false;
+        if (loc === 'WYJAZD' && lg[3] !== 1) return false;
+        if (!passMate(lg, p, mate1, mode1)) return false;
+        if (!passMate(lg, p, mate2, mode2)) return false;
+        return true;
+      });
+      const thrMin = getMinThreshold(scenarioLogs);
+      const valid = scenarioLogs.slice(0, lastN).filter(lg => {
+        if (lg[4] < minMin) return false;
+        if (cutLow && lg[4] < thrMin) return false;
+        return true;
+      });
 
       const mF = valid.length;
       let minF = NaN, dMin = NaN, avg = NaN;
@@ -679,7 +809,6 @@
       rows.push({ p, mF, minF, dMin, avg, hrs });
     }
 
-    // Sortowanie
     const { key, dir } = state.sortP;
     rows.sort((a, b) => {
       if (key === 'default') {
@@ -704,26 +833,26 @@
     }
 
     tbody.innerHTML = rows.map(r => {
+      const mCls = (r.mF > 0 && r.mF < 5) ? 'small-sample' : '';
       const dCls = r.dMin >= 2.5 ? 'delta-pos' : (r.dMin <= -2.5 ? 'delta-neg' : '');
       const dStr = Number.isFinite(r.dMin) ? (r.dMin >= 0 ? '+' : '') + r.dMin.toFixed(1) : '-';
       const hrCells = r.hrs.map(h => {
-        if (!Number.isFinite(h)) return '<td class="hr-low">-</td>';
-        if (h === 0) return '<td class="hr-low">-</td>';
+        if (!Number.isFinite(h) || h === 0) return '<td class="hr-low">-</td>';
         const cls = h >= 0.80 ? 'hr-top' : (h >= 0.65 ? 'hr-ok' : 'hr-low');
         return `<td><span class="${cls}" style="padding:2px 5px;display:inline-block;min-width:38px;">${Math.round(h * 100)}%</span></td>`;
       }).join('');
 
-      return `<tr class="clickable" data-player="${r.p.n}">
+      return `<tr class="clickable" data-player="${esc(r.p.n)}">
         <td class="sticky-col">
           <div class="p-cell">
             ${teamBadge(r.p.t)}
             <div style="min-width:0;">
-              <div class="p-name">${r.p.n}</div>
+              <div class="p-name">${esc(r.p.n)}</div>
               <div class="p-sub">${r.p.g} m. • ${r.p.m.toFixed(1)} min</div>
             </div>
           </div>
         </td>
-        <td><b>${r.mF}</b></td>
+        <td class="${mCls}" title="${r.mF < 5 ? 'Mała próba meczów' : ''}"><b>${r.mF}</b></td>
         <td>${fmt1(r.minF)}</td>
         <td class="${dCls}">${dStr}</td>
         <td class="avg-cell">${fmt1(r.avg)}</td>
@@ -742,17 +871,26 @@
     if (!p) return;
     document.getElementById('cPlayer').value = p.n;
     document.getElementById('cStat').value = statCat;
+    document.getElementById('cDir').value = 'OVER';
     const sIdx = STAT_IDX[statCat];
     const med = median(p.logs.map(l => l[sIdx]));
     if (Number.isFinite(med)) {
       document.getElementById('cLine').value = Math.max(1, Math.floor(med));
+    }
+    const mate1Val = document.getElementById('fOut1').value.trim();
+    const mate1 = findMate(mate1Val, p.t);
+    if (mate1 && mate1.t === p.t && mate1.name !== p.n) {
+      document.getElementById('cOut').value = mate1.name;
+      document.getElementById('cMode').value = document.getElementById('fMode1').value;
+    } else {
+      document.getElementById('cOut').value = '';
     }
     document.querySelector('.tab-btn[data-tab="calc"]').click();
     renderCalc();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  ['cPlayer', 'cStat', 'cLine', 'cOdds', 'cTax', 'cCutLow', 'cOut'].forEach(id => {
+  ['cPlayer', 'cStat', 'cDir', 'cLine', 'cOdds', 'cTax', 'cEvBase', 'cCutLow', 'cOut', 'cMode'].forEach(id => {
     document.getElementById(id).addEventListener('input', renderCalc);
     document.getElementById(id).addEventListener('change', renderCalc);
   });
@@ -760,16 +898,27 @@
   function renderCalc() {
     const p = findActivePlayer(document.getElementById('cPlayer').value);
     const stat = document.getElementById('cStat').value;
+    const dir = document.getElementById('cDir').value;
     const line = parseNum(document.getElementById('cLine').value);
     const odds = parseNum(document.getElementById('cOdds').value);
     const tax = document.getElementById('cTax').value;
+    const evBase = document.getElementById('cEvBase').value;
     const cutLow = document.getElementById('cCutLow').value === 'TAK';
-    const outObj = findOutPlayer(document.getElementById('cOut').value);
+    const mateRaw = document.getElementById('cOut').value.trim();
+    const mateObj = findMate(mateRaw, p ? p.t : null);
+    const mode = document.getElementById('cMode').value;
 
-    const content = document.getElementById('calcContent');
-    const alertEl = document.getElementById('cTradeAlert');
+    const alertTrade = document.getElementById('cTradeAlert');
+    const alertRole = document.getElementById('cRoleAlert');
+    const mateWarn = document.getElementById('cMateWarn');
+    const splitBar = document.getElementById('cSplitBar');
+    updateMateHint(mateRaw, mateObj, mode, 'cMateHint');
+
     if (!p) {
-      alertEl.style.display = 'none';
+      alertTrade.style.display = 'none';
+      alertRole.style.display = 'none';
+      mateWarn.style.display = 'none';
+      splitBar.style.display = 'none';
       document.getElementById('cCard1Body').innerHTML = '<div class="empty-state">Wybierz zawodnika powyżej.</div>';
       document.getElementById('cCard2Body').innerHTML = '';
       document.getElementById('cCard3Body').innerHTML = '';
@@ -777,33 +926,107 @@
       return;
     }
 
-    alertEl.style.display = p.tr ? 'block' : 'none';
+    alertTrade.style.display = p.tr ? 'block' : 'none';
     const sIdx = STAT_IDX[stat];
+    const isSelfMate = Boolean(mateObj && mateObj.name === p.n);
+    const mateSameTeam = Boolean(mateObj && p.t === mateObj.t && !isSelfMate);
+    const effectiveMate = mateSameTeam ? mateObj : null;
 
-    const filterLogs = (arr, locFilter = null) => arr.filter(lg => {
-      if (cutLow && lg[10] !== 1) return false;
-      if (locFilter !== null && lg[3] !== locFilter) return false;
-      if (outObj && p.t === outObj.t && outObj.set.has(lg[0])) return false;
-      return true;
-    });
+    if (isSelfMate) {
+      mateWarn.textContent = `Wpisano tego samego zawodnika (${p.n}) jako kolegę — filtr kolegi został pominięty.`;
+      mateWarn.style.display = 'block';
+    } else if (mateObj && !mateSameTeam) {
+      mateWarn.textContent = `Wpisany gracz (${mateObj.name}) gra w innym klubie (${mateObj.t}) niż ${p.n} (${p.t}) — filtr kolegi nieaktywny.`;
+      mateWarn.style.display = 'block';
+    } else {
+      mateWarn.style.display = 'none';
+    }
 
-    const calcHR = (arr) => {
+    const l5All = p.logs.slice(0, 5);
+    const avgMinL5All = l5All.length ? l5All.reduce((a, b) => a + b[4], 0) / l5All.length : NaN;
+    if (!effectiveMate && p.logs.length >= 8 && l5All.length >= 3 && Math.abs(avgMinL5All - p.m) >= 4.0) {
+      const dirTxt = avgMinL5All > p.m ? 'wzrosły' : 'spadły';
+      alertRole.textContent = `Sygnał zmiany roli: minuty w L5 wyraźnie ${dirTxt} (${avgMinL5All.toFixed(1)} min vs ${p.m.toFixed(1)} min w sezonie). Wpisz lidera w polu "Kolega" i sprawdź podział Z (IN) / BEZ (OUT).`;
+      alertRole.style.display = 'block';
+    } else {
+      alertRole.style.display = 'none';
+    }
+
+    const calcHR = arr => {
       const tot = arr.length;
       if (!tot || !Number.isFinite(line)) return { hits: 0, tot, pct: NaN };
       let hits = 0;
-      for (const lg of arr) if (lg[sIdx] >= line) hits++;
+      for (const lg of arr) if (isHit(lg[sIdx], line, dir)) hits++;
       return { hits, tot, pct: hits / tot };
     };
 
-    const hrL5  = calcHR(filterLogs(p.logs.slice(0, 5)));
-    const hrL10 = calcHR(filterLogs(p.logs.slice(0, 10)));
-    const hrL20 = calcHR(filterLogs(p.logs.slice(0, 20)));
-    const hrSez = calcHR(filterLogs(p.logs));
-    const hrDom = calcHR(filterLogs(p.logs, 0));
-    const hrWyj = calcHR(filterLogs(p.logs, 1));
-    const wHr = (Number.isFinite(hrSez.pct) && Number.isFinite(hrL10.pct))
-      ? (hrSez.pct + hrL10.pct) / 2
-      : hrSez.pct;
+    if (effectiveMate) {
+      const wRaw = p.logs.filter(lg => effectiveMate.gf.has(lg[0]));
+      const oRaw = p.logs.filter(lg => !effectiveMate.g10.has(lg[0]));
+      const partCnt = p.logs.filter(lg => effectiveMate.g10.has(lg[0]) && !effectiveMate.gf.has(lg[0])).length;
+      const wThr = getMinThreshold(wRaw);
+      const oThr = getMinThreshold(oRaw);
+      const wVal = wRaw.filter(lg => !cutLow || lg[4] >= wThr);
+      const oVal = oRaw.filter(lg => !cutLow || lg[4] >= oThr);
+
+      const summarize = arr => {
+        if (!arr.length) return { m: 0, min: NaN, avg: NaN, hr: { hits: 0, tot: 0, pct: NaN } };
+        return {
+          m: arr.length,
+          min: arr.reduce((a, b) => a + b[4], 0) / arr.length,
+          avg: arr.reduce((a, b) => a + b[sIdx], 0) / arr.length,
+          hr: calcHR(arr),
+        };
+      };
+      const sW = summarize(wVal);
+      const sO = summarize(oVal);
+
+      const fmtSplit = s => s.m
+        ? `<span><b>${s.m} m.</b></span><span>MIN: <b>${fmt1(s.min)}</b></span><span>Śr. ${esc(stat)}: <b>${fmt1(s.avg)}</b></span><span>${esc(dir)}: <b>${s.hr.hits}/${s.hr.tot} (${fmtPct(s.hr.pct)})</b></span>`
+        : '<span style="color:var(--muted)">Brak meczów w tej próbie</span>';
+
+      splitBar.style.display = 'grid';
+      splitBar.innerHTML = `
+        <button type="button" class="split-card ${mode === 'IN' ? 'active-in' : ''}" data-pick="IN">
+          <div class="split-title"><span>Z: ${esc(effectiveMate.name)} (IN)</span><span>${mode === 'IN' ? '● AKTYWNY' : 'kliknij'}</span></div>
+          <div class="split-stats">${fmtSplit(sW)}</div>
+        </button>
+        <button type="button" class="split-card ${mode === 'OUT' ? 'active-out' : ''}" data-pick="OUT">
+          <div class="split-title"><span>BEZ: ${esc(effectiveMate.name)} (OUT)</span><span>${mode === 'OUT' ? '● AKTYWNY' : 'kliknij'}</span></div>
+          <div class="split-stats">${fmtSplit(sO)}</div>
+        </button>
+        ${partCnt ? `<div class="split-note">Pominięte niepełne mecze kolegi (≥ 10 min, ale poniżej 60% jego mediany): <b>${partCnt}</b> — nie psują ani Z (IN), ani BEZ (OUT).</div>` : ''}
+      `;
+      splitBar.querySelectorAll('.split-card').forEach(card => card.addEventListener('click', () => {
+        document.getElementById('cMode').value = card.dataset.pick;
+        renderCalc();
+      }));
+    } else {
+      splitBar.style.display = 'none';
+      splitBar.innerHTML = '';
+    }
+
+    const scenarioLogs = p.logs.filter(lg => passMate(lg, p, effectiveMate, mode));
+    const scenThr = getMinThreshold(scenarioLogs);
+    const keepNorm = arr => cutLow ? arr.filter(lg => lg[4] >= scenThr) : arr;
+
+    const hrL5  = calcHR(keepNorm(scenarioLogs.slice(0, 5)));
+    const hrL10 = calcHR(keepNorm(scenarioLogs.slice(0, 10)));
+    const hrL20 = calcHR(keepNorm(scenarioLogs.slice(0, 20)));
+    const hrSez = calcHR(keepNorm(scenarioLogs));
+    const hrDom = calcHR(keepNorm(scenarioLogs.filter(lg => lg[3] === 0)));
+    const hrWyj = calcHR(keepNorm(scenarioLogs.filter(lg => lg[3] === 1)));
+
+    let baseHr = hrSez.pct, baseSample = hrSez.tot, baseLbl = 'Cały filtr';
+    if (evBase === 'W50') {
+      baseHr = (Number.isFinite(hrSez.pct) && Number.isFinite(hrL10.pct)) ? (hrSez.pct + hrL10.pct) / 2 : hrSez.pct;
+      baseSample = hrSez.tot;
+      baseLbl = '50% Sez / 50% L10';
+    } else if (evBase === 'L20') {
+      baseHr = hrL20.pct; baseSample = hrL20.tot; baseLbl = 'Ostatnie 20 (L20)';
+    } else if (evBase === 'L10') {
+      baseHr = hrL10.pct; baseSample = hrL10.tot; baseLbl = 'Ostatnie 10 (L10)';
+    }
 
     const hrBadge = pct => {
       if (!Number.isFinite(pct)) return '<span class="pill-sm hr-low">-</span>';
@@ -811,12 +1034,17 @@
       return `<span class="pill-sm ${cls}">${Math.round(pct * 100)}%</span>`;
     };
 
-    document.getElementById('cCard1Hdr').innerHTML = `${teamBadge(p.t)} &nbsp; ${p.n} — ${stat} ${Number.isFinite(line) ? line + '+' : ''}`;
+    const dirTag = Number.isFinite(line) ? (dir === 'UNDER' ? `U ${line}` : `${line}+`) : dir;
+    const modeSuffix = effectiveMate
+      ? ` (${mode === 'IN' ? 'Z' : 'BEZ'}: ${esc(effectiveMate.name.split(' ').slice(-1)[0])})`
+      : '';
+    document.getElementById('cCard1Hdr').innerHTML = `${teamBadge(p.t)} &nbsp; ${esc(p.n)} — ${esc(stat)} ${esc(dirTag)}${modeSuffix}`;
+
     const periods = [
       ['Ostatnie 5 (L5)', hrL5],
       ['Ostatnie 10 (L10)', hrL10],
       ['Ostatnie 20 (L20)', hrL20],
-      ['Cały sezon (Klub)', hrSez],
+      ['Wszystkie (Klub / filtr)', hrSez],
       ['DOM', hrDom],
       ['WYJAZD', hrWyj],
     ];
@@ -827,27 +1055,29 @@
       </div>`
     ).join('') + `
       <div class="kv-row" style="background:rgba(59,130,246,0.08)">
-        <span class="kv-lbl"><b>Baza (50% Sez / 50% L10)</b></span>
-        <span class="kv-val">${hrBadge(wHr)}</span>
+        <span class="kv-lbl"><b>Baza EV (${esc(baseLbl)})</b></span>
+        <span class="kv-val"><span style="color:var(--muted);font-weight:500;">${baseSample} m.</span>${hrBadge(baseHr)}</span>
       </div>`;
 
-    // Karta 2: Rozkład L20
-    const l20Raw = p.logs.slice(0, 20).filter(lg => !(outObj && p.t === outObj.t && outObj.set.has(lg[0])));
-    const l20Valid = l20Raw.filter(lg => !cutLow || lg[10] === 1);
+    // Karta 2: Rozkład L20 (symetryczny dla OVER i UNDER)
+    const l20Raw = scenarioLogs.slice(0, 20);
+    const l20Valid = keepNorm(l20Raw);
     const vals = l20Valid.map(lg => lg[sIdx]);
     const avg20 = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : NaN;
     const med20 = median(vals);
     const minMax = vals.length ? `${Math.min(...vals)} – ${Math.max(...vals)}` : '-';
-    const okCount = l20Raw.filter(lg => lg[10] === 1).length;
+    const okCount = l20Raw.filter(lg => lg[4] >= scenThr).length;
     const stabPct = l20Raw.length ? okCount / l20Raw.length : NaN;
 
-    const targetInt = Number.isFinite(line) ? Math.ceil(line) : NaN;
     let bBig = 0, bTight = 0, bCloseMiss = 0, bFarMiss = 0;
-    if (Number.isFinite(targetInt)) {
+    if (Number.isFinite(line)) {
+      const targetOver = Math.ceil(line);
+      const targetUnder = Math.floor(line - 0.0001);
       for (const v of vals) {
-        if (v >= targetInt + 3) bBig++;
-        else if (v >= targetInt) bTight++;
-        else if (v >= targetInt - 2) bCloseMiss++;
+        const margin = dir === 'UNDER' ? (targetUnder - v) : (v - targetOver);
+        if (margin >= 3) bBig++;
+        else if (margin >= 0) bTight++;
+        else if (margin >= -2) bCloseMiss++;
         else bFarMiss++;
       }
     }
@@ -860,27 +1090,35 @@
       <div class="kv-row"><span class="kv-lbl"><b>Średnia (L20)</b></span><span class="kv-val">${fmt1(avg20)}</span></div>
       <div class="kv-row"><span class="kv-lbl"><b>Mediana (L20)</b></span><span class="kv-val">${fmt1(med20)}</span></div>
       <div class="kv-row"><span class="kv-lbl">Zakres Min – Max (L20)</span><span class="kv-val">${minMax}</span></div>
-      <div class="kv-row"><span class="kv-lbl">Stabilność minut (Norma OK)</span><span class="kv-val">${fmtPct(stabPct)}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Stabilność minut (≥ ${fmt1(scenThr)} m.)</span><span class="kv-val">${fmtPct(stabPct)}</span></div>
       <div class="kv-row"><span class="kv-lbl">Pewny zapas (+3 i więcej)</span><span class="kv-val">${bar(bBig, '#10b981')}</span></div>
       <div class="kv-row"><span class="kv-lbl">Na styk weszło (0 do +2)</span><span class="kv-val">${bar(bTight, '#34d399')}</span></div>
       <div class="kv-row"><span class="kv-lbl">O włos pudło (-1 do -2)</span><span class="kv-val">${bar(bCloseMiss, '#f59e0b')}</span></div>
-      <div class="kv-row"><span class="kv-lbl">Dużo poniżej (-3 i mniej)</span><span class="kv-val">${bar(bFarMiss, '#ef4444')}</span></div>
+      <div class="kv-row"><span class="kv-lbl">Daleko od linii (-3 i więcej)</span><span class="kv-val">${bar(bFarMiss, '#ef4444')}</span></div>
     `;
 
-    // Karta 3: Value i podatek STS
+    // Karta 3: Value i podatek STS (z blokadą małej próby < 8 meczów)
     const effOdds = Number.isFinite(odds) && odds > 0 ? (tax === '12' ? odds * 0.88 : odds) : NaN;
     const be = Number.isFinite(effOdds) && effOdds > 0 ? 1 / effOdds : NaN;
-    const fair0 = Number.isFinite(wHr) && wHr > 0 ? 1 / wHr : NaN;
-    const fair12 = Number.isFinite(wHr) && wHr > 0 ? 1 / (wHr * 0.88) : NaN;
-    const edge = (Number.isFinite(wHr) && Number.isFinite(be)) ? wHr - be : NaN;
-    const ev = (Number.isFinite(wHr) && Number.isFinite(effOdds)) ? (wHr * effOdds) - 1 : NaN;
-    const cutCountSez = p.logs.filter(lg => lg[10] === 0).length;
+    const fair0 = Number.isFinite(baseHr) && baseHr > 0 ? 1 / baseHr : NaN;
+    const fair12 = Number.isFinite(baseHr) && baseHr > 0 ? 1 / (baseHr * 0.88) : NaN;
+    const edge = (Number.isFinite(baseHr) && Number.isFinite(be)) ? baseHr - be : NaN;
+    const ev = (Number.isFinite(baseHr) && Number.isFinite(effOdds)) ? (baseHr * effOdds) - 1 : NaN;
+    const cutCountSez = scenarioLogs.filter(lg => lg[4] < scenThr).length;
 
-    let verdict = '-', vCls = 'hr-low';
+    let verdict = '-', vCls = 'hr-low', evCls = 'hr-low';
     if (Number.isFinite(ev)) {
-      if (ev >= 0.05) { verdict = 'VALUE (+EV)'; vCls = 'hr-top'; }
-      else if (ev >= 0) { verdict = 'NA STYK'; vCls = 'hr-ok'; }
-      else { verdict = 'BRAK VALUE'; vCls = 'hr-bad'; }
+      evCls = ev >= 0.05 ? 'hr-top' : (ev >= 0 ? 'hr-ok' : 'hr-bad');
+      if (baseSample < 8) {
+        verdict = `MAŁA PRÓBA (${baseSample} m.)`;
+        vCls = 'hr-ok';
+      } else if (ev >= 0.05) {
+        verdict = 'VALUE (+EV)'; vCls = 'hr-top';
+      } else if (ev >= 0) {
+        verdict = 'NA STYK'; vCls = 'hr-ok';
+      } else {
+        verdict = 'BRAK VALUE'; vCls = 'hr-bad';
+      }
     }
     const signPct = v => Number.isFinite(v) ? (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%' : '-';
 
@@ -890,32 +1128,50 @@
       <div class="kv-row"><span class="kv-lbl">Kurs Fair (0% podatku)</span><span class="kv-val">${fmt2(fair0)}</span></div>
       <div class="kv-row"><span class="kv-lbl"><b>Kurs Fair (12% STS)</b></span><span class="kv-val">${fmt2(fair12)}</span></div>
       <div class="kv-row"><span class="kv-lbl">Przewaga nad bukiem (Edge)</span><span class="kv-val">${signPct(edge)}</span></div>
-      <div class="kv-row"><span class="kv-lbl"><b>Value (EV % po podatku)</b></span><span class="kv-val"><span class="pill-sm ${vCls}">${signPct(ev)}</span></span></div>
+      <div class="kv-row"><span class="kv-lbl"><b>Value (EV % po podatku)</b></span><span class="kv-val"><span class="pill-sm ${evCls}">${signPct(ev)}</span></span></div>
       <div class="kv-row"><span class="kv-lbl"><b>Werdykt matematyczny</b></span><span class="kv-val"><span class="pill-sm ${vCls}">${verdict}</span></span></div>
-      <div class="kv-row"><span class="kv-lbl">Odcięte zaniż. mecze (Sez)</span><span class="kv-val">${cutCountSez} m.</span></div>
+      <div class="kv-row"><span class="kv-lbl">Mecze poniżej normy (Sez)</span><span class="kv-val">${cutCountSez} m.</span></div>
     `;
 
-    // Log 20 ostatnich meczów
-    document.getElementById('cLogsBody').innerHTML = l20Raw.map((lg, i) => {
-      const skipped = cutLow && lg[10] !== 1;
+    // Log ostatnich 20 meczów w kolejności kalendarzowej
+    document.getElementById('cLogsBody').innerHTML = p.logs.slice(0, 20).map((lg, i) => {
+      const inMate = passMate(lg, p, effectiveMate, mode);
+      const isLow = inMate && lg[4] < scenThr;
+      const skippedByMin = inMate && cutLow && isLow;
       const val = lg[sIdx];
-      let stHtml = '<span class="hr-low">POMINIĘTY</span>';
-      if (!skipped && Number.isFinite(line)) {
-        stHtml = val >= line
+
+      let stHtml = '';
+      let trCls = '';
+      if (!inMate) {
+        trCls = 'dimmed';
+        const isPartial = effectiveMate && effectiveMate.g10.has(lg[0]) && !effectiveMate.gf.has(lg[0]);
+        const lbl = isPartial ? 'NIEPEŁNY' : (mode === 'IN' ? 'BEZ KOLEGI' : 'Z KOLEGĄ');
+        stHtml = `<span class="pill-sm hr-muted-pill">${lbl}</span>`;
+      } else if (skippedByMin) {
+        trCls = 'dimmed';
+        stHtml = '<span class="pill-sm hr-muted-pill">POMINIĘTY</span>';
+      } else if (Number.isFinite(line)) {
+        stHtml = isHit(val, line, dir)
           ? '<span class="pill-sm hr-top">TRAFIONY</span>'
           : '<span class="pill-sm hr-bad">PUDŁO</span>';
+      } else {
+        stHtml = '-';
       }
+
       const locTxt = lg[3] === 0 ? '<span class="scope-DOM">DOM</span>' : '<span class="scope-WYJAZD">WYJ</span>';
-      const normHtml = lg[10] === 1 ? 'OK' : '<span class="pill-sm hr-ok">ZANIŻ.</span>';
-      return `<tr>
+      const normHtml = !inMate
+        ? '<span class="hr-low">-</span>'
+        : (isLow ? '<span class="pill-sm hr-ok">ZANIŻ.</span>' : 'OK');
+
+      return `<tr class="${trCls}">
         <td><b>${i + 1}</b></td>
-        <td>${lg[1]}</td>
-        <td>${lg[2]}</td>
+        <td>${esc(lg[1])}</td>
+        <td>${esc(lg[2])}</td>
         <td>${locTxt}</td>
         <td>${lg[4].toFixed(1)}</td>
         <td>${normHtml}</td>
         <td>${lg[5]}</td><td>${lg[6]}</td><td>${lg[7]}</td><td>${lg[8]}</td><td>${lg[9]}</td>
-        <td class="avg-cell">${skipped ? '-' : val}</td>
+        <td class="avg-cell">${(!inMate || skippedByMin) ? '-' : val}</td>
         <td>${stHtml}</td>
       </tr>`;
     }).join('');
@@ -1049,13 +1305,11 @@
     `).join('');
   }
 
-  // Start aplikacji
   renderTeamChips('pTeamsBar', state.selectedTeamsP, 'toggleTeamsBtn', renderPlayers);
   renderTeamChips('tTeamsBar', state.selectedTeamsT, 'tToggleTeamsBtn', renderTeams);
   renderPlayers();
   renderTeams();
 
-  // Domyślny gracz w kalkulatorze (najlepszy strzelec ligi)
   if (DATA.players.length) {
     const topScorer = [...DATA.players].sort((a, b) => {
       const aPts = a.logs.reduce((s, l) => s + l[5], 0) / a.logs.length;
